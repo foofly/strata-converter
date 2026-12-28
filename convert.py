@@ -74,7 +74,6 @@ def main(mode, source, output, quant):
     folder.mkdir(exist_ok=True)
     raw = job/'bf16.gguf'
     model = local if gg else folder/'model.gguf'
-    trunk = folder/'trunk.gguf'
     need = size*(int(remote)+1.1) if not gg else 0
     need += size*(1.1 if gg else 1 if quant=='Q4_K_M' else 1.4)
     free = shutil.disk_usage(job).free
@@ -97,7 +96,16 @@ def main(mode, source, output, quant):
         if not model.exists():
             stage('Convert Safetensors to BF16',raw,sys.executable,llama/'convert_hf_to_gguf.py',local,'--outfile',raw,'--outtype','bf16')
             stage('Quantize to '+quant,model,root/'build/bin/llama-quantize',raw,model,quant)
-    stage('Split Qwen4 trunk',trunk,sys.executable,tools/'qwen4_split_gguf.py','--gguf',model,'--out',trunk)
+    finish(model, folder, raw if not gg and raw.exists() else None)
+
+
+def finish(model, folder, raw=None):
+    from split import padded
+    trunk = folder/'trunk.gguf'
+    if padded(model):
+        print('Restoring padded tensor dimensions for Strata')
+        trunk = folder/'trunk-normalized.gguf'
+    stage('Split Qwen4 trunk',trunk,sys.executable,root/'split.py',raw or '', '--gguf',model,'--out',trunk)
     pack = folder/'pack'
     print('• Build Strata pack')
     run(sys.executable,tools/'iq_pack.py','--gguf',trunk,'--out',pack,'--compat-bf16')

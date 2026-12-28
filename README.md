@@ -17,7 +17,11 @@ Select **Check source** before **Convert for Strata**. The [example repository](
 
 Use a dedicated working folder outside the input directory. Retry with the same settings to reuse completed stages. Start in a fresh folder after changing local files. Keep the pack, trunk GGUF and original quantized GGUF for PLE. Paths.txt lists the outputs.
 
-Experimental text conversion only. Vision and MTP are excluded. Full conversion and inference with the example weights remain unverified. Strata may reject custom layouts or quantizations.
+Experimental text conversion only. Vision and MTP are excluded. The example converted successfully at Q4_K_M. Inference remains unverified. Strata may reject custom layouts or quantizations.
+
+### Retrying a failed v0.1.0 pack
+
+If Strata reported “an expert tensor is not [*, *, 256] of whole blocks”, use v0.1.1 or later. Run setup in the new release folder and select your **original working folder**, source and quantization. The converter can reuse the downloaded weights and quantized GGUF for the same revision. It writes a separate `trunk-normalized.gguf` for padded tensors. Allow about 21 GB extra for the example and use the filenames in Paths.txt.
 
 ## Build and release
 

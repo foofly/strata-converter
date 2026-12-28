@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -27,7 +27,7 @@ jobs:
       - name: Test converter dependencies
         run: |
           export PYTHONPATH="$PWD/llama.cpp/gguf-py:$PWD/Strata/terminal/tools"
-          .venv/bin/python -m unittest test_qwen4_split_gguf test_iq_pack
+          .venv/bin/python -m unittest test_split test_qwen4_split_gguf test_iq_pack
           .venv/bin/python llama.cpp/convert_hf_to_gguf.py --help >/dev/null
           .venv/bin/python -m py_compile convert.py
       - name: Compile and package
@@ -39,6 +39,7 @@ jobs:
           cd "$RUNNER_TEMP/test/Strata Converter"
           codesign --verify 'Strata Converter.app'
           test -x Setup.command
+          test -s split.py
           build/bin/llama-quantize --help >help.txt 2>&1 || grep -q usage help.txt
       - uses: actions/upload-artifact@v4
         with:
