@@ -1,0 +1,64 @@
+name: macOS release
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+          cache: pip
+      - name: Prepare pinned conversion tools
+        run: |
+          test "$(uname -m)" = arm64
+          ./Setup.command
+      - name: Test converter dependencies
+        run: |
+          export PYTHONPATH="$PWD/llama.cpp/gguf-py:$PWD/Strata/terminal/tools"
+          .venv/bin/python -m unittest test_qwen4_split_gguf test_iq_pack
+          .venv/bin/python llama.cpp/convert_hf_to_gguf.py --help >/dev/null
+          .venv/bin/python -m py_compile convert.py
+      - name: Compile and package
+        run: |
+          ./package.sh
+          cd dist
+          shasum -a 256 -c SHA256SUMS
+          ditto -x -k Strata-Converter-arm64.zip "$RUNNER_TEMP/test"
+          cd "$RUNNER_TEMP/test/Strata Converter"
+          codesign --verify 'Strata Converter.app'
+          test -x Setup.command
+          build/bin/llama-quantize --help >help.txt 2>&1 || grep -q usage help.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-arm64
+          path: |
+            dist/*.zip
+            dist/SHA256SUMS
+  publish:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: macos-arm64
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          shasum -a 256 -c SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes Strata-Converter-arm64.zip SHA256SUMS

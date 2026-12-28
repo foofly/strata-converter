@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Strata Converter for macOS</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10151d;color:#f5f8ff;font:17px/1.55 system-ui}main{max-width:1060px;margin:auto;padding:32px 6%}nav,section{display:flex;justify-content:space-between;align-items:center;gap:36px}nav{border-bottom:1px solid #33404c;padding-bottom:24px}a,small{color:#89edd1}a{text-underline-offset:5px}section{padding:80px 0}h1{font-size:clamp(48px,7vw,85px);line-height:1;letter-spacing:-.065em;margin:16px 0}p,li{color:#becada;max-width:510px}li{margin-bottom:14px}.button{display:inline-block;background:#89edd1;color:#102624;text-decoration:none;font-weight:650;padding:13px 22px;border-radius:12px;margin:12px 14px 12px 0}article{border-top:1px solid #33404c;padding:20px 0}li{max-width:730px}svg{width:38%;flex-shrink:0}small{letter-spacing:.1em;font-size:12px}@media(max-width:690px){svg{display:none}section{padding:46px 0}}
+</style>
+<main><nav><strong>Strata Converter</strong><a href="https://github.com/foofly/strata-converter">GitHub ↗</a></nav>
+<section><div><small>MACOS 14+ &nbsp; / &nbsp; APPLE SILICON</small>
+<h1>Strata<br>Converter</h1>
+<p>Prepare Qwen4 35B-A3B text packs on your Mac. Start with a Hugging Face URL, a Safetensors folder or a local GGUF file.</p>
+<a class="button" href="https://github.com/foofly/strata-converter/releases">View releases ↓</a> <a href="#setup">Setup guide</a></div>
+<svg viewBox="0 0 340 350" aria-hidden="true"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#98ffe0"/><stop offset="1" stop-color="#497ae9"/></linearGradient><path id="layer" d="M20 90 170 16 320 90 170 164Z" stroke="url(#g)" stroke-width="3"/></defs><use href="#layer" y="160" fill="#233556"/><use href="#layer" y="120" fill="#294975"/><use href="#layer" y="80" fill="#355f91"/><use href="#layer" y="40" fill="#427da7"/><use href="#layer" fill="url(#g)"/></svg></section>
+<article id="setup"><h2>Get started</h2><ol>
+<li>Install Git and Python 3.14. Extract the arm64 release ZIP to a writable folder.</li>
+<li>Run <b>Setup.command</b> once to download the conversion tools. Keep the app inside its folder. The build is ad hoc signed and has no Apple notarization.</li>
+<li>Open <b>Strata Converter</b> and choose <b>Check source</b>. The example needs a 114 GB download and about 352 GB of working space at Q4_K_M. Allow extra room for temporary files.</li>
+<li>Choose <b>Convert for Strata</b>. Keep the files listed in Paths.txt after conversion.</li></ol></article>
+<article><small>EXPERIMENTAL</small><p>Text only. Full model compatibility remains unverified. Based on <a href="https://github.com/llbranco/gguf-to-strata">gguf-to-strata</a>.</p></article></main></html>

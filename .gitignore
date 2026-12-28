@@ -1,0 +1,10 @@
+/.venv/
+/Models/
+/Strata/
+/llama.cpp/
+/build*/
+/dist/
+*.app/
+*.log
+.DS_Store
+__pycache__/

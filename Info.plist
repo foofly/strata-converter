@@ -1,0 +1,7 @@
+<plist version="1.0"><dict>
+<key>CFBundleExecutable</key><string>Converter</string>
+<key>CFBundleName</key><string>Strata Converter</string>
+<key>CFBundleIdentifier</key><string>local.bill.StrataConverter</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleVersion</key><string>1</string>
+</dict></plist>
