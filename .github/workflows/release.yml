@@ -40,6 +40,7 @@ jobs:
           codesign --verify 'Strata Converter.app'
           test -x Setup.command
           test -s split.py
+          test -s ple.py
           build/bin/llama-quantize --help >help.txt 2>&1 || grep -q usage help.txt
       - uses: actions/upload-artifact@v4
         with:

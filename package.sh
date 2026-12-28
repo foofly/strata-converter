@@ -10,7 +10,7 @@ out="dist/Strata Converter"
 mkdir -p "$out/build/bin"
 cp build-static/bin/llama-quantize "$out/build/bin/"
 cp llama.cpp/LICENSE "$out/llama.cpp-LICENSE"
-cp convert.py split.py Setup.command requirements.txt README.md gguf-to-strata-LICENSE "$out/"
+cp convert.py ple.py split.py Setup.command requirements.txt README.md gguf-to-strata-LICENSE "$out/"
 ditto 'Strata Converter.app' "$out/Strata Converter.app"
 cd dist
 ditto -c -k --keepParent "Strata Converter" Strata-Converter-arm64.zip

@@ -97,7 +97,7 @@ struct Panel: View {
                 .onChange(of:m.log) { _, _ in proxy.scrollTo("end") }
             }
             HStack {
-                Text("Keep the original GGUF, trunk and pack together.").foregroundStyle(.secondary)
+                Text("Open Chat with Qwen4.command in the finished model folder.").foregroundStyle(.secondary)
                 Spacer()
                 Button("Show folder"){ NSWorkspace.shared.open(URL(fileURLWithPath:m.destination,isDirectory:true)) }
             }

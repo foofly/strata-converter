@@ -20,4 +20,16 @@ checkout llama.cpp ggml-org/llama.cpp 5f73971935fcf0c8a5fbd422d6423b9213c26948
 python3.14 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 mkdir -p Models
+mkdir -p build-q4
+(
+  cd build-q4
+  file=strata-q4-lite-0.1.94-macos-arm64-metal.tar.gz
+  if [[ ! -f "$file" ]]; then
+    curl -fL --retry 3 "https://github.com/Niko1221/Strata/releases/download/v0.2.42/$file" -o "$file.part"
+    mv "$file.part" "$file"
+  fi
+  echo "25b8d9d11b7c2bb55749509f72b2b05fb67029ce3845f8d0e040f18b82b0a956  $file" | shasum -a 256 -c -
+  tar -xzf "$file"
+  ./strata --geometry
+)
 echo 'Setup complete. Keep this folder together.'

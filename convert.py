@@ -1,5 +1,5 @@
 """macOS adaptation of llbranco/gguf-to-strata. See gguf-to-strata-LICENSE."""
-import sys, os, signal, subprocess, json, re, shutil, hashlib, fcntl
+import shlex, sys, os, signal, subprocess, json, re, shutil, hashlib, fcntl
 from pathlib import Path
 from huggingface_hub import HfApi, hf_hub_download
 
@@ -102,18 +102,51 @@ def main(mode, source, output, quant):
 def finish(model, folder, raw=None):
     from split import padded
     trunk = folder/'trunk.gguf'
-    if padded(model):
+    normalize = padded(model)
+    if normalize:
         print('Restoring padded tensor dimensions for Strata')
         trunk = folder/'trunk-normalized.gguf'
     stage('Split Qwen4 trunk',trunk,sys.executable,root/'split.py',raw or '', '--gguf',model,'--out',trunk)
+    ple = model
+    if normalize:
+        ple = folder/'ple.gguf'
+        stage('Extract PLE table for Metal', ple, sys.executable, root/'ple.py', model, ple)
     pack = folder/'pack'
     print('• Build Strata pack')
     run(sys.executable,tools/'iq_pack.py','--gguf',trunk,'--out',pack,'--compat-bf16')
     for file in ['index.txt','native_experts.txt','dense.bin']:
         if not (pack/file).stat().st_size: raise ValueError('Incomplete pack')
-    paths = f'Pack: {pack}\nNative GGUF: {trunk}\nPLE source (--ple-gguf): {model}\n'
+    paths = f'Pack: {pack}\nNative GGUF: {trunk}\nPLE source (--ple-gguf): {ple}\n'
     (folder/'Paths.txt').write_text(paths)
-    print('Pack created. Keep both GGUF files.\n'+paths)
+    launcher = chat_launcher(folder, trunk, ple)
+    print('Open', launcher)
+    print('Pack created. Keep the GGUF files.\n'+paths)
+
+def chat_launcher(folder, trunk, ple):
+    profile = folder/'expert-profile.bin'
+    if not profile.exists():
+        run(sys.executable, tools/'qwen4_neutral_profile.py', profile)
+    pack = folder/'pack'
+    config = folder/'strata-run.json'
+    args = ['--pack',str(pack),'--native',str(trunk),'--native-dense-gguf',str(trunk),
+            '--ple-gguf',str(ple),'--expert-profile',str(profile),'--max-context','4096',
+            '--prefill','64','--expert-cache','256','--ple-io','mmap','--spec','2','--kv','fp16']
+    config.write_text(json.dumps(dict(exe=str(root/'build-q4/strata'), cwd=str(folder),
+        args=args, tokenizer=str(pack/'tokenizer'), model_name=folder.parent.name,
+        arch='qwen4exp_q4_lite', backend='metal', drafting='off'), indent=2))
+    launcher = folder/'Chat with Qwen4.command'
+    command = shlex.join([str(root/'.venv/bin/python'), '-u', str(root/'Strata/terminal/serve/server.py'),
+                          '--engine','strata','--config',str(config),'--host','127.0.0.1',
+                          '--port','8794','--open'])
+    launcher.write_text(f"""#!/bin/bash
+set -e
+cd {shlex.quote(str(root))}
+echo 'Open http://127.0.0.1:8794 when ready. Press Control-C to stop.'
+exec {command}
+""")
+    launcher.chmod(0o755)
+    return launcher
+
 
 if __name__=='__main__':
     try: main(*sys.argv[1:])
