@@ -21,7 +21,7 @@ Experimental text conversion only. Vision and MTP are excluded. The example conv
 
 ## Chat on your Mac
 
-After conversion, click **Show folder** and open the model directory, then its quantization subfolder. Double-click **Chat with Qwen4.command**. This starts Strata’s Qwen4 Metal engine with a 4096-token context and opens http://127.0.0.1:8794/ in your browser. Keep Terminal open. Press Control-C there to stop before switching models. The server listens only on this Mac. The launcher uses absolute paths, so keep both the converter and model in place.
+Click **Load model…** in the converter, select the finished quantization folder (Q4_K_M, Q8_0 or native) and confirm the trusted launcher. Alternatively, double-click **Chat with Qwen4.command** inside that folder. If the server is already running, click **Open chat**. This starts Strata’s Qwen4 Metal engine with a 4096-token context and opens http://127.0.0.1:8794/ in your browser. Keep Terminal open. Press Control-C there to stop before switching models. The server listens only on this Mac. The launcher uses absolute paths, so keep both the converter and model in place.
 
 ### Retrying a failed v0.1.0 pack
 

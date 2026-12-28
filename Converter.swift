@@ -25,6 +25,38 @@ let root = Bundle.main.bundleURL.deletingLastPathComponent()
             if output { destination = path } else { source = path }
         }
     }
+    func loadModel() {
+        let panel = NSOpenPanel()
+        panel.title = "Load a converted Qwen4 model"
+        panel.message = "Choose the finished folder (Q4_K_M, Q8_0 or native) containing Chat with Qwen4.command. Only open trusted local launchers."
+        panel.prompt = "Load model"
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.directoryURL = URL(fileURLWithPath: destination, isDirectory: true)
+        guard panel.runModal() == .OK, var folder = panel.url else { return }
+        if folder.lastPathComponent == "pack" { folder.deleteLastPathComponent() }
+        let launcher = folder.appendingPathComponent("Chat with Qwen4.command")
+        guard FileManager.default.isExecutableFile(atPath: launcher.path),
+              FileManager.default.fileExists(atPath: folder.appendingPathComponent("pack/index.txt").path)
+        else {
+            status = "Choose a finished model"
+            log = "No chat launcher and pack found in " + folder.path + ". Select the quantization folder. Older conversions may need to be run again to generate the launcher."
+            return
+        }
+        let confirm = NSAlert()
+        confirm.messageText = "Start Strata in Terminal?"
+        confirm.informativeText = "This runs " + launcher.path + ". Only continue if you trust this script. Stop any previous server with Control-C before switching models."
+        confirm.addButton(withTitle: "Load model")
+        confirm.addButton(withTitle: "Cancel")
+        guard confirm.runModal() == .alertFirstButtonReturn else { return }
+        if NSWorkspace.shared.open(launcher) {
+            status = "Launcher opened"
+            log = "Starting " + folder.path + ". Chat opens in your browser when ready. Keep Terminal open and press Control-C there to stop."
+        } else {
+            status = "Launch failed"
+            log = "Could not open " + launcher.path
+        }
+    }
     func start(_ mode: String) {
         let p = Process(), pipe = Pipe()
         p.executableURL = root.appendingPathComponent(".venv/bin/python")
@@ -97,7 +129,8 @@ struct Panel: View {
                 .onChange(of:m.log) { _, _ in proxy.scrollTo("end") }
             }
             HStack {
-                Text("Open Chat with Qwen4.command in the finished model folder.").foregroundStyle(.secondary)
+                Button("Load model…"){ m.loadModel() }.disabled(m.job != nil)
+                Link("Open chat", destination: URL(string: "http://127.0.0.1:8794/")!)
                 Spacer()
                 Button("Show folder"){ NSWorkspace.shared.open(URL(fileURLWithPath:m.destination,isDirectory:true)) }
             }
