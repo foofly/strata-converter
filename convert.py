@@ -36,7 +36,20 @@ def stage(name, dest, *args):
         raise ValueError('Empty converter output')
     tmp.rename(dest)
 
-def main(mode, source, output, quant):
+def main(mode, source, output, quant, cache="0"):
+    cache = int(cache)
+    if cache not in range(0, 17):
+        raise ValueError("Select Auto or a cache from 1 to 16 GB.")
+    if mode == 'prepare':
+        folder = Path(source).absolute()
+        args = json.loads((folder/'strata-run.json').read_text())['args']
+        trunk = Path(args[args.index('--native') + 1])
+        ple = Path(args[args.index('--ple-gguf') + 1])
+        for path in (trunk, ple, folder/'pack/index.txt', root/'build-q4/strata'):
+            if not path.is_file():
+                raise ValueError(f'Missing {path}. Check setup and model paths.')
+        print(chat_launcher(folder, trunk, ple, cache, gui=True))
+        return
     source = source.strip().rstrip('/')
     if not source or not output.strip():
         raise ValueError('Choose a source and destination.')
@@ -96,10 +109,10 @@ def main(mode, source, output, quant):
         if not model.exists():
             stage('Convert Safetensors to BF16',raw,sys.executable,llama/'convert_hf_to_gguf.py',local,'--outfile',raw,'--outtype','bf16')
             stage('Quantize to '+quant,model,root/'build/bin/llama-quantize',raw,model,quant)
-    finish(model, folder, raw if not gg and raw.exists() else None)
+    finish(model, folder, raw if not gg and raw.exists() else None, cache)
 
 
-def finish(model, folder, raw=None):
+def finish(model, folder, raw=None, cache=0):
     from split import padded
     trunk = folder/'trunk.gguf'
     normalize = padded(model)
@@ -118,29 +131,33 @@ def finish(model, folder, raw=None):
         if not (pack/file).stat().st_size: raise ValueError('Incomplete pack')
     paths = f'Pack: {pack}\nNative GGUF: {trunk}\nPLE source (--ple-gguf): {ple}\n'
     (folder/'Paths.txt').write_text(paths)
-    launcher = chat_launcher(folder, trunk, ple)
+    launcher = chat_launcher(folder, trunk, ple, cache)
     print('Open', launcher)
     print('Pack created. Keep the GGUF files.\n'+paths)
 
-def chat_launcher(folder, trunk, ple):
+def chat_launcher(folder, trunk, ple, cache=0, gui=False):
     profile = folder/'expert-profile.bin'
     if not profile.exists():
         run(sys.executable, tools/'qwen4_neutral_profile.py', profile)
     pack = folder/'pack'
-    config = folder/'strata-run.json'
+    config = folder/('strata-gui.json' if gui else 'strata-run.json')
+    launcher = folder/('Load in Strata.command' if gui else 'Chat with Qwen4.command')
+    if config.is_symlink() or launcher.is_symlink():
+        raise ValueError('Refusing to overwrite a linked configuration or launcher.')
+    arena = f'export STRATA_METAL_ARENA_GB={int(cache)}' if cache else 'unset STRATA_METAL_ARENA_GB'
     args = ['--pack',str(pack),'--native',str(trunk),'--native-dense-gguf',str(trunk),
             '--ple-gguf',str(ple),'--expert-profile',str(profile),'--max-context','4096',
-            '--prefill','64','--expert-cache','256','--ple-io','mmap','--spec','2','--kv','fp16']
+            '--prefill','64','--expert-cache','256','--ple-io','direct','--spec','2','--kv','fp16']
     config.write_text(json.dumps(dict(exe=str(root/'build-q4/strata'), cwd=str(folder),
         args=args, tokenizer=str(pack/'tokenizer'), model_name=folder.parent.name,
         arch='qwen4exp_q4_lite', backend='metal', drafting='off'), indent=2))
-    launcher = folder/'Chat with Qwen4.command'
     command = shlex.join([str(root/'.venv/bin/python'), '-u', str(root/'Strata/terminal/serve/server.py'),
                           '--engine','strata','--config',str(config),'--host','127.0.0.1',
                           '--port','8794','--open'])
     launcher.write_text(f"""#!/bin/bash
 set -e
 cd {shlex.quote(str(root))}
+{arena}
 echo 'Open http://127.0.0.1:8794 when ready. Press Control-C to stop.'
 exec {command}
 """)

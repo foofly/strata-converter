@@ -27,7 +27,7 @@ jobs:
       - name: Test converter dependencies
         run: |
           export PYTHONPATH="$PWD/llama.cpp/gguf-py:$PWD/Strata/terminal/tools"
-          .venv/bin/python -m unittest test_split test_qwen4_split_gguf test_iq_pack
+          .venv/bin/python -m unittest test_launcher test_split test_qwen4_split_gguf test_iq_pack
           .venv/bin/python llama.cpp/convert_hf_to_gguf.py --help >/dev/null
           .venv/bin/python -m py_compile convert.py
       - name: Compile and package
@@ -55,6 +55,9 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
           name: macos-arm64
@@ -63,4 +66,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           shasum -a 256 -c SHA256SUMS
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes Strata-Converter-arm64.zip SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --notes-file RELEASE.md Strata-Converter-arm64.zip SHA256SUMS

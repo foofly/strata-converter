@@ -3,5 +3,5 @@
 <key>CFBundleName</key><string>Strata Converter</string>
 <key>CFBundleIdentifier</key><string>local.bill.StrataConverter</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleVersion</key><string>1</string>
+<key>CFBundleShortVersionString</key><string>0.1.3</string><key>CFBundleVersion</key><string>3</string>
 </dict></plist>

@@ -14,5 +14,7 @@
 <li>Install Git and Python 3.14. Extract the arm64 release ZIP to a writable folder.</li>
 <li>Run <b>Setup.command</b> once to download the conversion tools. Keep the app inside its folder. The build is ad hoc signed and has no Apple notarization.</li>
 <li>Open <b>Strata Converter</b> and choose <b>Check source</b>. The example needs a 114 GB download and about 352 GB of working space at Q4_K_M. Allow extra room for temporary files.</li>
-<li>Choose <b>Convert for Strata</b>. Open <b>Chat with Qwen4.command</b> in the output folder. Keep Terminal open during chat.</li></ol></article>
+<li>Choose <b>Convert for Strata</b>. Use <b>Load model…</b> and select the finished quantization folder. Keep Terminal open during chat.</li></ol></article>
+<article><small>METAL EXPERT CACHE</small><h2>Choose how much to keep in memory</h2><p>On a 24 GB M4, one user reported 7.7 tok/s before tuning and 21.2 tok/s over 251 output tokens with a 7 GB cache and direct PLE reads. Results vary. The converter recommends 7 GB on 24 GB Macs and Auto elsewhere.</p></article>
+<article><h2>Chat in Strata desktop</h2><p>With the model running, open Settings → Models → Add model provider → Custom model API. Enter <code>http://127.0.0.1:8794/v1</code>, choose OpenAI Chat Completions and leave the API key blank. Select your model and save.</p></article>
 <article><small>EXPERIMENTAL</small><p>Text only. The example converted successfully at Q4_K_M. A local chat prompt succeeded on Apple silicon. Based on <a href="https://github.com/llbranco/gguf-to-strata">gguf-to-strata</a>.</p></article></main></html>
